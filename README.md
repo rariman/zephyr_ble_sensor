@@ -33,14 +33,12 @@ The build automatically applies the board-specific overlay.
 ## BLE advertisement data
 
 The device advertises with the name `Test beacon`. The application samples
-temperature after one second and then every five seconds. Each manufacturer
-specific data payload is five bytes:
+temperature after one second and then every five seconds. The service data
+contains the 128-bit UUID `7639a585-9cf8-441f-b88b-ff4935980e71`, followed by
+application data:
 
 | Bytes | Meaning |
 | --- | --- |
-| 0–1 | `0xFF 0xFF` |
-| 2 | Sensor type (`0x01`) |
-| 3–4 | Signed temperature in hundredths of a degree Celsius, little-endian |
-
-The `0xFF 0xFF` company identifier is a placeholder; use an assigned
-Bluetooth SIG company identifier if one is required for your application.
+| 0–15 | 128-bit service UUID in Bluetooth little-endian byte order |
+| 16 | Sensor type (`0x01`) |
+| 17–18 | Signed temperature in hundredths of a degree Celsius, little-endian |

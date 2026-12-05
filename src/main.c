@@ -16,11 +16,18 @@ const struct device *bmp280 = DEVICE_DT_GET_ONE(bosch_bme280);
 
 #define SENSOR_TYPE     0X01
 
-static uint8_t mfg_data[5] = {0xff, 0xff, SENSOR_TYPE, 0x00, 0x00};
+//7639a585-9cf8-441f-b88b-ff4935980e71
+
+static uint8_t srv_data128[19] = {
+        0x71, 0x0e, 0x98, 0x35,
+        0x49, 0xff, 0x8b, 0xb8,
+        0x1f, 0x44, 0xf8, 0x9c,
+        0x85, 0xa5, 0x39, 0x76,
+        SENSOR_TYPE, 0x00, 0x00};
 
 static const struct bt_data ad[] = {
         BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
-        BT_DATA(BT_DATA_MANUFACTURER_DATA, mfg_data, sizeof(mfg_data)),
+        BT_DATA(BT_DATA_SVC_DATA128, srv_data128, sizeof(srv_data128)),
 };
 
 static const struct bt_data sd[] = {
@@ -47,9 +54,9 @@ static void bmp280_work_handler(struct k_work *work)
         int32_t centi = temp.val1 * 100 + temp.val2 / 10000;
         int16_t temp_centi = (int16_t)centi;
 
-        memcpy(&mfg_data[3], &temp_centi, sizeof(temp_centi));
+        memcpy(&srv_data128[17], &temp_centi, sizeof(temp_centi));
 
-        LOG_HEXDUMP_INF(mfg_data, sizeof(mfg_data), "Manufacturer data");
+        LOG_HEXDUMP_INF(srv_data128, sizeof(srv_data128), "Service data");
 
         err = bt_le_adv_update_data(ad, ARRAY_SIZE(ad), sd, ARRAY_SIZE(sd));
         if (err) {
